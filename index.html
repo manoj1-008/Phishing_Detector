@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AI Phishing Detection Platform</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:#0f172a;
+    color:white;
+    min-height:100vh;
+    padding:30px;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+}
+
+.card{
+    background:#1e293b;
+    border-radius:20px;
+    padding:30px;
+    box-shadow:0 0 20px rgba(0,0,0,.3);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+h2{
+    margin-bottom:15px;
+}
+
+form{
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+input,
+textarea{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+}
+
+textarea{
+    min-height:150px;
+    resize:vertical;
+}
+
+button{
+    background:#2563eb;
+    color:white;
+    border:none;
+    padding:15px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:bold;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+
+.stats-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:15px;
+    margin-top:25px;
+}
+
+.stat-card{
+    background:#334155;
+    padding:20px;
+    border-radius:12px;
+}
+
+.stat-title{
+    color:#94a3b8;
+}
+
+.stat-value{
+    font-size:28px;
+    font-weight:bold;
+    margin-top:10px;
+}
+
+.result{
+    background:#334155;
+    padding:25px;
+    border-radius:15px;
+    margin-top:25px;
+}
+
+.domain-box{
+    background:#0f172a;
+    padding:15px;
+    border-radius:10px;
+    margin:10px 0;
+}
+
+.gauge{
+    width:220px;
+    height:220px;
+    border-radius:50%;
+    margin:20px auto;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:conic-gradient(
+        #ef4444 calc(var(--score) * 3.6deg),
+        #475569 0deg
+    );
+}
+
+.gauge-inner{
+    width:170px;
+    height:170px;
+    border-radius:50%;
+    background:#0f172a;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+}
+
+.gauge-number{
+    font-size:42px;
+    font-weight:bold;
+}
+
+.safe{
+    color:#22c55e;
+    font-weight:bold;
+}
+
+.medium{
+    color:#f59e0b;
+    font-weight:bold;
+}
+
+.high{
+    color:#ef4444;
+    font-weight:bold;
+}
+
+ul{
+    margin-top:15px;
+    padding-left:20px;
+}
+
+li{
+    margin-bottom:8px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+th,
+td{
+    border:1px solid #475569;
+    padding:12px;
+    text-align:left;
+}
+
+th{
+    background:#0f172a;
+}
+
+tr:nth-child(even){
+    background:#293548;
+}
+
+.footer{
+    text-align:center;
+    margin-top:20px;
+    color:#94a3b8;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="card">
+
+<h1>🛡 AI Powered Phishing Detection Platform</h1>
+
+<form method="POST">
+
+<input
+type="text"
+name="url"
+placeholder="Enter suspicious URL...">
+
+<textarea
+name="email"
+placeholder="Paste suspicious email content here..."></textarea>
+
+<button type="submit">
+Analyze Threat
+</button>
+
+</form>
+
+<div class="stats-grid">
+
+<div class="stat-card">
+<div class="stat-title">Total Scans</div>
+<div class="stat-value">{{ total_scans }}</div>
+</div>
+
+<div class="stat-card">
+<div class="stat-title">High Risk URLs</div>
+<div class="stat-value">{{ high_risk }}</div>
+</div>
+
+</div>
+
+{% if result %}
+
+<div class="result">
+
+<h2>🌐 URL Threat Analysis</h2>
+
+<h3>Domain</h3>
+
+<div class="domain-box">
+{{ result.domain }}
+</div>
+
+<h3>Domain Age</h3>
+
+<div class="domain-box">
+
+{% if result.domain_age %}
+{{ result.domain_age }} Days
+{% else %}
+Unknown
+{% endif %}
+
+</div>
+
+<h3>Risk Score</h3>
+
+<div
+class="gauge"
+style="--score: {{ result.score }};">
+
+<div class="gauge-inner">
+
+<div class="gauge-number">
+{{ result.score }}
+</div>
+
+<div>/100</div>
+
+</div>
+
+</div>
+
+<h3>Verdict</h3>
+
+{% if result.score < 40 %}
+<p class="safe">{{ result.verdict }}</p>
+
+{% elif result.score < 70 %}
+<p class="medium">{{ result.verdict }}</p>
+
+{% else %}
+<p class="high">{{ result.verdict }}</p>
+
+{% endif %}
+
+<h3 style="margin-top:20px;">
+Threat Findings
+</h3>
+
+<ul>
+
+{% for item in result.findings %}
+<li>{{ item }}</li>
+{% endfor %}
+
+</ul>
+
+</div>
+
+{% endif %}
+
+{% if email_result %}
+
+<div class="result">
+
+<h2>📧 Email Phishing Analysis</h2>
+
+<h3>Risk Score</h3>
+
+<p>
+{{ email_result.score }}/100
+</p>
+
+<h3>Verdict</h3>
+
+<p>
+{{ email_result.verdict }}
+</p>
+
+<h3>Findings</h3>
+
+<ul>
+
+{% for item in email_result.findings %}
+<li>{{ item }}</li>
+{% endfor %}
+
+</ul>
+
+</div>
+
+{% endif %}
+
+<h2 style="margin-top:30px;">
+📜 Scan History
+</h2>
+
+<table>
+
+<tr>
+<th>ID</th>
+<th>Domain</th>
+<th>Score</th>
+<th>Verdict</th>
+<th>Date</th>
+</tr>
+
+{% for scan in scans %}
+
+<tr>
+
+<td>{{ scan[0] }}</td>
+<td>{{ scan[1] }}</td>
+<td>{{ scan[2] }}</td>
+<td>{{ scan[3] }}</td>
+<td>{{ scan[4] }}</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+<div class="footer">
+
+AI-Powered Phishing Detection & Threat Intelligence Platform
+
+</div>
+
+</div>
+
+</div>
+
+</body>
+</html>
